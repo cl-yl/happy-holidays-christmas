@@ -1,0 +1,17 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const root = path.resolve(__dirname, '..')
+const read = (name, encoding = 'utf8') => fs.readFileSync(path.join(root, name), encoding)
+const html = read('index.html')
+  .replace('<link rel="stylesheet" href="src/style.css">', () => '<style>' + read('src/style.css') + '</style>')
+  .replace('src="artwork/footer.png"', () => 'src="data:image/png;base64,' + read('artwork/footer.png', 'base64') + '"')
+  .replace(/<script src="((?:content|artwork|src)\/[\w.-]+\.js)"><\/script>/g, (_, name) => '<script>' + read(name) + '</script>')
+if (/<(?:script|img|link)\b[^>]*(?:src|href)="(?!data:)/.test(html)) {
+  throw new Error('The packaged greeting still references an external file')
+}
+const dist = path.join(root, 'dist')
+fs.mkdirSync(path.join(dist, '2026'), { recursive: true })
+fs.writeFileSync(path.join(root, '2026-Christmas.html'), html)
+fs.writeFileSync(path.join(dist, '2026/index.html'), html)
+fs.writeFileSync(path.join(dist, 'index.html'),'<!doctype html><meta charset="utf-8"><title>Christmas 2026</title><meta http-equiv="refresh" content="0;url=/2026/"><a href="/2026/">Unwrap your gift</a>')
+fs.writeFileSync(path.join(dist, '404.html'),'<!doctype html><title>Page not found</title><h1>Page not found</h1>')

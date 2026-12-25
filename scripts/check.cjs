@@ -1,5 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-const matchMedia=()=>({matches:false});eval(['deck.js','art.js','toys.js','game.js'].map(f=>fs.readFileSync(f,'utf8').split('let state')[0]).join('\n')+`
+const path = require('node:path')
+const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8')
+const matchMedia=()=>({matches:false});eval(['content/deck.js','artwork/art.js','artwork/toys.js','src/game.js'].map(f=>read(f).split('let state')[0]).join('\n')+`
 for(const deck of Object.values(library)){
  assert.equal(deck.length,50)
  assert.equal(new Set(deck.map(pair=>pair[0])).size,50)
@@ -14,7 +16,7 @@ for(let i=0;i<1000;i++){
 }
 console.log('1000 deals checked, 24 toys, 50 jokes, 50 riddles')
 `)
-eval(fs.readFileSync('art.js','utf8')+`
+eval(read('artwork/art.js')+`
 assert.equal(new Set(numbers).size,24)
 for(let i=0;i<24;i++){
  const letter=String.fromCharCode(65+i)
