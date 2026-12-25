@@ -1,0 +1,5 @@
+/dist/
+/2026-Christmas.html
+.DS_Store
+.openai/
+.env*
